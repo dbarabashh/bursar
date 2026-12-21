@@ -1,5 +1,9 @@
 import { bytesToHex } from '@noble/hashes/utils.js';
-import type { CanonicalIntent, NetworkFee, Protocol } from '@dbarabashh/bursar-intent';
+import type {
+  CanonicalIntent,
+  NetworkFee,
+  Protocol,
+} from '@dbarabashh/bursar-intent';
 
 export {
   computeResourceHash,

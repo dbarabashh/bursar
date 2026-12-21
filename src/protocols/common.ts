@@ -52,6 +52,7 @@ export const REASONS: Record<ReasonCode, string> = {
   UNSUPPORTED_X402_VERSION: 'x402_version_not_supported',
   UNSUPPORTED_SCHEME: 'scheme_not_supported',
   UNSUPPORTED_NETWORK: 'network_not_supported',
+  UNSUPPORTED_X402_SPLITS: 'x402_splits_not_supported',
   NO_SUPPORTED_REQUIREMENT: 'no_supported_requirement',
   DISPLAY_AMOUNT_MISMATCH: 'display_amount_mismatch',
   RESOURCE_HASH_MISMATCH: 'resource_hash_mismatch',
