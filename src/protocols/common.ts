@@ -4,7 +4,7 @@ import {
   type Protocol,
   type ReasonCode,
   type ResourceDescriptor,
-} from '@bursar/intent';
+} from '@dbarabashh/bursar-intent';
 import type { Policy } from '../config.ts';
 import { toPaymentIntent, type PaymentIntent } from '../intent.ts';
 

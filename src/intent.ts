@@ -1,11 +1,11 @@
 import { bytesToHex } from '@noble/hashes/utils.js';
-import type { CanonicalIntent, NetworkFee, Protocol } from '@bursar/intent';
+import type { CanonicalIntent, NetworkFee, Protocol } from '@dbarabashh/bursar-intent';
 
 export {
   computeResourceHash,
   EMPTY_BODY_SHA256,
   PROTOCOLS,
-} from '@bursar/intent';
+} from '@dbarabashh/bursar-intent';
 export type {
   CashuPlan,
   EvmTxPlan,
@@ -17,7 +17,7 @@ export type {
   TempoFeePlan,
   X402EvmPlan,
   X402SvmPlan,
-} from '@bursar/intent';
+} from '@dbarabashh/bursar-intent';
 
 export type PaymentIntent = {
   protocol: Protocol;

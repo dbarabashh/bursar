@@ -10,7 +10,7 @@ import {
   normalizeMintUrl,
   SELECTORS,
   type CashuUnit,
-} from '@bursar/intent';
+} from '@dbarabashh/bursar-intent';
 import { isRecord, parseUint, parseUsd } from './util.ts';
 
 export type AssetRule = {
@@ -51,7 +51,7 @@ export {
   normalizeMintUrl,
   type CashuUnit,
   type Currency,
-} from '@bursar/intent';
+} from '@dbarabashh/bursar-intent';
 
 export type CashuMintRule = {
   url: string;

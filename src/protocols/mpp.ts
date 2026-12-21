@@ -1,4 +1,4 @@
-import { microUsd, priceTempoFee } from '@bursar/intent';
+import { microUsd, priceTempoFee } from '@dbarabashh/bursar-intent';
 import type { MppTempoPlan, PaymentIntent } from '../intent.ts';
 import { parsePayment, REASONS, type AdapterContext } from './common.ts';
 
@@ -11,7 +11,7 @@ export {
   TIP20_DECIMALS,
   TRANSFER_WITH_MEMO_SELECTOR,
   type MppChallenge,
-} from '@bursar/intent';
+} from '@dbarabashh/bursar-intent';
 
 export function parseMpp(payload: unknown, ctx: AdapterContext): PaymentIntent {
   return parsePayment('mpp', payload, ctx);

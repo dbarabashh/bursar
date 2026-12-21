@@ -5,7 +5,7 @@ export {
   decodeTransferCall,
   SELECTORS,
   type DecodedTransfer,
-} from '@bursar/intent';
+} from '@dbarabashh/bursar-intent';
 
 export function parseEvm(payload: unknown, ctx: AdapterContext): PaymentIntent {
   return parsePayment('evm', payload, ctx);

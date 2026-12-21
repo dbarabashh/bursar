@@ -10,7 +10,7 @@ import {
   assertSigningPlan,
   IntentError,
   type SigningPayload,
-} from '@bursar/intent';
+} from '@dbarabashh/bursar-intent';
 import {
   evmAddress,
   signEvmTransaction,

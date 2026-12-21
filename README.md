@@ -323,10 +323,10 @@ There is deliberately no endpoint for signing arbitrary bytes, messages or typed
 
 ## How to add a protocol adapter
 
-Parsing and the pre-sign check live in [`@bursar/intent`](https://github.com/dbarabashh/bursar-intent), a zero-I/O library; its test vectors are in [`bursar-vectors`](https://github.com/dbarabashh/bursar-vectors). bursar adds policy, the ledger, network access and the keys.
+Parsing and the pre-sign check live in [`@dbarabashh/bursar-intent`](https://github.com/dbarabashh/bursar-intent), a zero-I/O library; its test vectors are in [`bursar-vectors`](https://github.com/dbarabashh/bursar-vectors). bursar adds policy, the ledger, network access and the keys.
 
-1. In `@bursar/intent`, add the protocol name to `Protocol` / `PROTOCOLS`, define its sign plan (`kind: '<name>'`) in the `SignPlan` union and write `parse<Name>(payload, options)`. Build the sign plan first, then derive `recipient`, `amount` and `asset` from the plan, never from descriptive or agent-supplied fields. Fail with a `ReasonCode` for anything malformed, and add vectors for it to `bursar-vectors`.
-2. Still in `@bursar/intent`, add a case to `assertSigningPlan` that re-checks the plan against the intent.
+1. In `@dbarabashh/bursar-intent`, add the protocol name to `Protocol` / `PROTOCOLS`, define its sign plan (`kind: '<name>'`) in the `SignPlan` union and write `parse<Name>(payload, options)`. Build the sign plan first, then derive `recipient`, `amount` and `asset` from the plan, never from descriptive or agent-supplied fields. Fail with a `ReasonCode` for anything malformed, and add vectors for it to `bursar-vectors`.
+2. Still in `@dbarabashh/bursar-intent`, add a case to `assertSigningPlan` that re-checks the plan against the intent.
 3. In bursar, map any new `ReasonCode` to an API reason in `REASONS` (`src/protocols/common.ts`), add `src/protocols/<name>.ts` with a `parse<Name>(payload, ctx)` wrapper, and wire it into `buildIntent` in `src/api/server.ts`. If it needs network access before signing (blockhash, simulation), add that to `prepare`.
 4. In `src/signer/`, add a signer for the plan and a case in `openSigner().sign` that calls the guard before touching the key. The key must never leave `src/signer/`.
 5. Format the signed output for the agent in `signedBody`, add tests to `test/protocols.test.ts` (including a mismatched display or agent-supplied field), and run `npm test`.

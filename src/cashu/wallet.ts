@@ -34,8 +34,8 @@ import {
   decodeToken,
   encodeTokenV4,
   type TokenProof,
-} from '@bursar/intent/cashu';
-import type { CashuLock } from '@bursar/intent';
+} from '@dbarabashh/bursar-intent/cashu';
+import type { CashuLock } from '@dbarabashh/bursar-intent';
 import {
   MintRefused,
   MintUnavailable,

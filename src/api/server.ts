@@ -46,7 +46,7 @@ import {
   windowEnd,
   windowStart,
 } from '../policy/limits.ts';
-import { assertSigningPlan, IntentError } from '@bursar/intent';
+import { assertSigningPlan, IntentError } from '@dbarabashh/bursar-intent';
 import { AdapterError, type AdapterContext } from '../protocols/common.ts';
 import { fetchGasPrice, parseEvm, simulateEvmCall } from '../protocols/evm.ts';
 import { applyTempoGasPrice, parseMpp } from '../protocols/mpp.ts';

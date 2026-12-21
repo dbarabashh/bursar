@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { hexToBytes } from '@noble/hashes/utils.js';
-import { decodeCbor, encodeCbor } from '@bursar/intent/cashu';
+import { decodeCbor, encodeCbor } from '@dbarabashh/bursar-intent/cashu';
 import {
   blind,
   hashE,
@@ -20,7 +20,7 @@ import {
   decodeToken,
   encodePaymentRequestA,
   encodeTokenV4,
-} from '@bursar/intent/cashu';
+} from '@dbarabashh/bursar-intent/cashu';
 
 // The secp256k1 generator, compressed.
 const G = `02${'79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798'}`;

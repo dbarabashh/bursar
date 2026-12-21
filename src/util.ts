@@ -1,7 +1,7 @@
 import { createServer, type RequestListener, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { bytesToHex } from '@noble/hashes/utils.js';
-import { isRecord, MICRO } from '@bursar/intent';
+import { isRecord, MICRO } from '@dbarabashh/bursar-intent';
 
 export {
   isRecord,
@@ -10,7 +10,7 @@ export {
   parseUint,
   sha256Hex,
   stablecoinUnitsToMicroUsd,
-} from '@bursar/intent';
+} from '@dbarabashh/bursar-intent';
 
 // Browsers send http://localhost:<port> to ::1 or 127.0.0.1, whichever answers.
 // Listening on one family leaves the same port on the other free for any local

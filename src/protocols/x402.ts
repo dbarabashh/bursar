@@ -1,7 +1,7 @@
 import type { PaymentIntent, X402EvmPlan, X402SvmPlan } from '../intent.ts';
 import { parsePayment, rpcCall, type AdapterContext } from './common.ts';
 
-export { canonicalChain } from '@bursar/intent';
+export { canonicalChain } from '@dbarabashh/bursar-intent';
 
 export function parseX402(
   payload: unknown,
