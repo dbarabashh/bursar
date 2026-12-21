@@ -4,7 +4,13 @@ import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { utf8ToBytes } from '@noble/hashes/utils.js';
 import { LineCounter, parseDocument, visit, type Scalar } from 'yaml';
-import { SELECTORS } from './protocols/evm.ts';
+import {
+  isCashuChain,
+  normalizeAddress,
+  normalizeMintUrl,
+  SELECTORS,
+  type CashuUnit,
+} from '@dbarabashh/bursar-intent';
 import { isRecord, parseUint, parseUsd } from './util.ts';
 
 export type AssetRule = {
@@ -37,7 +43,15 @@ export type SatLimits = {
   approvalThreshold: bigint | null;
 };
 
-export type CashuUnit = 'sat' | 'usd';
+export {
+  CASHU_DECIMALS,
+  currencyOfChain,
+  isCashuChain,
+  normalizeAddress,
+  normalizeMintUrl,
+  type CashuUnit,
+  type Currency,
+} from '@dbarabashh/bursar-intent';
 
 export type CashuMintRule = {
   url: string;
@@ -251,49 +265,6 @@ function expandPath(p: string, baseDir: string): string {
   if (p.startsWith('~/')) return join(homedir(), p.slice(2));
   return isAbsolute(p) ? p : resolve(baseDir, p);
 }
-
-// Recipients come in four shapes: EVM addresses (0x…, case-insensitive),
-// Solana addresses (base58, case-sensitive), Cashu P2PK keys and the https
-// origin a Cashu payment is delivered to. NUT-11 compares keys by their
-// x-coordinate only, so 02…/03… keys and x-only keys collapse to one form.
-export function normalizeAddress(a: string): string {
-  if (/^0x[0-9a-fA-F]+$/.test(a)) return a.toLowerCase();
-  if (/^0[23][0-9a-fA-F]{64}$/.test(a)) return a.slice(2).toLowerCase();
-  if (/^[0-9a-fA-F]{64}$/.test(a)) return a.toLowerCase();
-  if (/^https?:\/\//i.test(a)) {
-    try {
-      return new URL(a).origin;
-    } catch {
-      return a;
-    }
-  }
-  return a;
-}
-
-// Mint URLs are compared without a trailing slash (NUT-00).
-export function normalizeMintUrl(u: string): string {
-  const url = new URL(u);
-  if (url.protocol !== 'https:' && url.protocol !== 'http:')
-    throw new Error(`mint URL must be http(s): ${u}`);
-  url.hash = '';
-  url.search = '';
-  return url.href.replace(/\/+$/, '');
-}
-
-export function isCashuChain(
-  chain: string,
-): chain is 'cashu:sat' | 'cashu:usd' {
-  return chain === 'cashu:sat' || chain === 'cashu:usd';
-}
-
-export type Currency = CashuUnit;
-
-export function currencyOfChain(chain: string): Currency {
-  return chain === 'cashu:sat' ? 'sat' : 'usd';
-}
-
-// Base units of Cashu amounts: cents for usd (NUT-01 minor unit), sats.
-export const CASHU_DECIMALS: Record<CashuUnit, number> = { usd: 2, sat: 0 };
 
 export function findMintRule(
   cashu: CashuPolicy | null,

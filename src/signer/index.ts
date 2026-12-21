@@ -6,16 +6,23 @@ import type {
   X402EvmPlan,
   X402SvmPlan,
 } from '../intent.ts';
-import { normalizeAddress } from '../config.ts';
-import { decodeTransferCall } from '../protocols/evm.ts';
-import { tempoMaxFeeUnits } from '../protocols/mpp.ts';
+import {
+  assertSigningPlan,
+  IntentError,
+  type SigningPayload,
+} from '@dbarabashh/bursar-intent';
 import {
   evmAddress,
   signEvmTransaction,
   signTransferAuthorization,
 } from './evm.ts';
 import { loadKeys, type KeySource } from './keystore.ts';
-import { signX402Svm, solanaAddress } from './solana.ts';
+import {
+  buildX402SvmTransaction,
+  signSvmTransaction,
+  solanaAddress,
+  x402SvmTokenAccounts,
+} from './solana.ts';
 import { signTempoTransaction } from './tempo.ts';
 
 export type { KeySource } from './keystore.ts';
@@ -39,24 +46,12 @@ export class SignerError extends Error {
   override name = 'SignerError';
 }
 
-function same(a: string, b: string): boolean {
-  return normalizeAddress(a) === normalizeAddress(b);
-}
-
-function assertMatches(
-  intent: PaymentIntent,
-  recipient: string,
-  amount: bigint,
-  asset: string,
-  chain: string,
-): void {
-  if (
-    !same(intent.recipient, recipient) ||
-    intent.amount !== amount ||
-    !same(intent.asset, asset) ||
-    intent.chain !== chain
-  ) {
-    throw new SignerError('intent does not match the payload being signed');
+function guard(intent: PaymentIntent, payload: SigningPayload): void {
+  try {
+    assertSigningPlan(intent, payload);
+  } catch (e) {
+    if (e instanceof IntentError) throw new SignerError(e.detail ?? e.code);
+    throw e;
   }
 }
 
@@ -73,13 +68,7 @@ export function openSigner(source: KeySource): Signer {
   }
 
   function signX402Evm(intent: PaymentIntent, p: X402EvmPlan): SignOutput {
-    assertMatches(
-      intent,
-      p.message.to,
-      p.message.value,
-      p.domain.verifyingContract,
-      `eip155:${p.domain.chainId}`,
-    );
+    guard(intent, p);
     return {
       kind: 'eip3009',
       ...signTransferAuthorization(need(keys.evm, 'evm'), p, evmAddr as string),
@@ -87,47 +76,27 @@ export function openSigner(source: KeySource): Signer {
   }
 
   function signSvm(intent: PaymentIntent, p: X402SvmPlan): SignOutput {
-    if (!intent.chain.startsWith('solana:'))
-      throw new SignerError('chain mismatch');
-    assertMatches(intent, p.payTo, p.amount, p.mint, intent.chain);
-    if (p.decimals !== intent.decimals)
-      throw new SignerError('decimals mismatch');
-    return {
-      kind: 'svm',
-      ...signX402Svm(need(keys.solana, 'solana'), p, solAddr as string),
-    };
+    const key = need(keys.solana, 'solana');
+    const owner = solAddr as string;
+    const transaction = buildX402SvmTransaction(owner, p);
+    guard(intent, {
+      kind: 'solana-tx',
+      transaction,
+      owner,
+      feePayer: p.feePayer,
+      destinationOwner: p.payTo,
+      ...x402SvmTokenAccounts(owner, p),
+    });
+    return { kind: 'svm', ...signSvmTransaction(key, transaction) };
   }
 
   function signTx(intent: PaymentIntent, p: EvmTxPlan): SignOutput {
-    const d = decodeTransferCall(p.tx.to, p.tx.value, p.tx.data);
-    assertMatches(
-      intent,
-      d.recipient,
-      d.amount,
-      d.asset,
-      `eip155:${p.tx.chainId}`,
-    );
+    guard(intent, p);
     return { kind: 'evm-tx', ...signEvmTransaction(need(keys.evm, 'evm'), p) };
   }
 
   function signMpp(intent: PaymentIntent, p: MppTempoPlan): SignOutput {
-    assertMatches(
-      intent,
-      p.recipient,
-      p.amount,
-      p.token,
-      `eip155:${p.chainId}`,
-    );
-    if (p.fee === null) {
-      if (intent.fee !== undefined) throw new SignerError('fee mismatch');
-    } else if (
-      p.fee.maxFeePerGas === null ||
-      intent.fee === undefined ||
-      !same(intent.fee.asset, p.fee.token) ||
-      intent.fee.amount !== tempoMaxFeeUnits(p.fee.gasLimit, p.fee.maxFeePerGas)
-    ) {
-      throw new SignerError('network fee was not priced and checked by policy');
-    }
+    guard(intent, p);
     return signTempoTransaction(need(keys.evm, 'evm'), p);
   }
 

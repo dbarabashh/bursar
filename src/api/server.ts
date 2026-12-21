@@ -46,6 +46,7 @@ import {
   windowEnd,
   windowStart,
 } from '../policy/limits.ts';
+import { assertSigningPlan, IntentError } from '@dbarabashh/bursar-intent';
 import { AdapterError, type AdapterContext } from '../protocols/common.ts';
 import { fetchGasPrice, parseEvm, simulateEvmCall } from '../protocols/evm.ts';
 import { applyTempoGasPrice, parseMpp } from '../protocols/mpp.ts';
@@ -822,6 +823,22 @@ export function createApp(deps: AppDeps) {
         return null;
       },
       onAllowed: (c) => {
+        try {
+          assertSigningPlan(intent, plan);
+        } catch (e) {
+          if (!(e instanceof IntentError)) throw e;
+          c.events.push({
+            ...c.base,
+            event: 'denied',
+            reason: 'signer_error',
+            usd: formatUsd(c.decision.usd),
+          });
+          return store(
+            c.key,
+            c.hash,
+            denied('signer_error', { detail: e.detail ?? e.code }),
+          );
+        }
         const opId = `pay_${sha256Hex(c.key).slice(0, 32)}`;
         const meta: CashuPaymentMeta = {
           key: c.key,

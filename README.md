@@ -6,7 +6,7 @@
 Minimal local wallet for AI agents with spending limits, allowlists & passkey approvals.
 
 - The key never reaches the agent: a separate OS user, and no endpoint that signs arbitrary bytes
-- Minimal: 5 runtime dependencies, cryptography from audited [noble](https://paulmillr.com/noble/)
+- Minimal: 6 runtime dependencies, cryptography from audited [noble](https://paulmillr.com/noble/)
 - x402 (EVM & Solana) and raw ERC-20 transfers; MPP is checked against the policy, but its Tempo signer is not ready yet
 - Cashu ecash (NUT-24 `X-Cashu`): locked tokens for the merchant's key, or tokens bursar delivers itself to an allowlisted https origin; limits in sat, kept apart from USD
 - Per-tx, daily, monthly, per-recipient, per-task, wallet & velocity limits in plain YAML
@@ -323,10 +323,12 @@ There is deliberately no endpoint for signing arbitrary bytes, messages or typed
 
 ## How to add a protocol adapter
 
-1. Add the protocol name to `Protocol` / `PROTOCOLS` in `src/intent.ts` and define its sign plan (`kind: '<name>'`) in the `SignPlan` union. The plan holds exactly what will be signed.
-2. Write `src/protocols/<name>.ts` exporting `parse<Name>(payload, ctx): PaymentIntent`. Build the sign plan first, then derive `recipient`, `amount` and `asset` from the plan, never from descriptive or agent-supplied fields. Throw `AdapterError('<reason>')` for anything malformed. Take decimals from `ctx.decimalsFor` (policy), not from the payload. Call `bindResource(ctx, paymentUrl)` if the protocol names the resource it charges for.
-3. Wire it into `buildIntent` in `src/api/server.ts`. If it needs network access before signing (blockhash, simulation), add that to `prepare`.
-4. In `src/signer/`, add a signer for the plan and a case in `openSigner().sign` that re-checks the plan against the intent (`assertMatches`) before touching the key. The key must never leave `src/signer/`.
+Parsing and the pre-sign check live in [`@dbarabashh/bursar-intent`](https://github.com/dbarabashh/bursar-intent), a zero-I/O library; its test vectors are in [`@dbarabashh/bursar-vectors`](https://github.com/dbarabashh/bursar-vectors). bursar adds policy, the ledger, network access and the keys.
+
+1. In `@dbarabashh/bursar-intent`, add the protocol name to `Protocol` / `PROTOCOLS`, define its sign plan (`kind: '<name>'`) in the `SignPlan` union and write `parse<Name>(payload, options)`. Build the sign plan first, then derive `recipient`, `amount` and `asset` from the plan, never from descriptive or agent-supplied fields. Fail with a `ReasonCode` for anything malformed, and add vectors for it to `bursar-vectors`.
+2. Still in `@dbarabashh/bursar-intent`, add a case to `assertSigningPlan` that re-checks the plan against the intent.
+3. In bursar, map any new `ReasonCode` to an API reason in `REASONS` (`src/protocols/common.ts`), add `src/protocols/<name>.ts` with a `parse<Name>(payload, ctx)` wrapper, and wire it into `buildIntent` in `src/api/server.ts`. If it needs network access before signing (blockhash, simulation), add that to `prepare`.
+4. In `src/signer/`, add a signer for the plan and a case in `openSigner().sign` that calls the guard before touching the key. The key must never leave `src/signer/`.
 5. Format the signed output for the agent in `signedBody`, add tests to `test/protocols.test.ts` (including a mismatched display or agent-supplied field), and run `npm test`.
 
 ## Not implemented yet
@@ -335,6 +337,7 @@ There is deliberately no endpoint for signing arbitrary bytes, messages or typed
 - Passkey attestation. Registration uses `attestation: "none"` and trusts whatever authenticator the operator uses on the one-time page, and only ES256 (P-256) credentials are accepted. The COSE key in the authenticator data is matched against `getPublicKey()` without a CBOR parser. Verification follows [WebAuthn L3 §7](https://www.w3.org/TR/webauthn-3/#sctn-verifying-assertion), and has been run end to end in headless Chrome with a CDP virtual authenticator (register, approve, deny). It has not yet been tried with hardware authenticators (Touch ID, Windows Hello, security keys) or with Safari and Firefox.
 - MPP `splits` (one charge paid to several recipients) and push mode (the client broadcasts the transaction). Both are rejected with `mpp_splits_not_supported` and `mpp_mode_not_supported`.
 - x402 schemes other than `exact`, rejected with `scheme_not_supported`.
+- x402 `extra.splits` (one payment paid to several wallets), rejected with `x402_splits_not_supported`.
 - Linux without systemd (OpenRC, runit, WSL with systemd off). The installer refuses; the daemon itself runs anywhere Node does, but then you have to give it its own user yourself.
 - On Windows the protection rests on UAC: the key is readable by elevated Administrators, so an agent that can get an elevated shell (UAC off, or you click "Yes" on its prompt) can read it. Run agents as a standard user if you can. The Windows installer is exercised in CI on `windows-latest`, not yet on a home machine with Windows Hello.
 

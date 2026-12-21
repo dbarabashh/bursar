@@ -9,7 +9,7 @@ import {
   decodeToken,
   encodePaymentRequestA,
   encodeTokenV4,
-} from '../src/cashu/encoding.ts';
+} from '@dbarabashh/bursar-intent/cashu';
 import { createMintClient } from '../src/cashu/mint.ts';
 import { createWallet, type Wallet } from '../src/cashu/wallet.ts';
 import { parsePolicy, PolicyError } from '../src/config.ts';
