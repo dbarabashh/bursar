@@ -7,7 +7,7 @@ import type { AddressInfo } from 'node:net';
 import { randomBytes } from '@noble/hashes/utils.js';
 import { normalizeMintUrl } from '../src/config.ts';
 import { newKeyPair, p2pkWitness } from '../src/cashu/crypto.ts';
-import { decodeToken, encodePaymentRequestA } from '../src/cashu/encoding.ts';
+import { decodeToken, encodePaymentRequestA } from '@bursar/intent/cashu';
 import {
   createMintClient,
   MintRefused,

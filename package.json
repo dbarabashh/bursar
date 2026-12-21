@@ -28,6 +28,7 @@
     "format:check": "oxfmt --check ."
   },
   "dependencies": {
+    "@bursar/intent": "file:../bursar-intent",
     "@noble/curves": "2.4.0",
     "@noble/hashes": "2.4.0",
     "micro-eth-signer": "0.20.1",
@@ -40,6 +41,7 @@
     "typescript": "7.0.2"
   },
   "x-why": {
+    "@bursar/intent": "payment intent parsing, anti-spoofing checks and the pre-sign guard; zero I/O, one hashing dependency",
     "@noble/curves": "audited secp256k1 / ed25519 / p256 primitives (paulmillr)",
     "@noble/hashes": "audited sha256 / keccak (paulmillr)",
     "micro-eth-signer": "EIP-712 typed-data and EIP-1559 tx signing on top of noble (paulmillr); pulls @noble/ciphers, micro-packed, @scure/base",

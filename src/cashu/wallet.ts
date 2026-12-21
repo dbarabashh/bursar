@@ -30,7 +30,12 @@ import {
   unblind,
   verifyBlindDleq,
 } from './crypto.ts';
-import { decodeToken, encodeTokenV4, type TokenProof } from './encoding.ts';
+import {
+  decodeToken,
+  encodeTokenV4,
+  type TokenProof,
+} from '@bursar/intent/cashu';
+import type { CashuLock } from '@bursar/intent';
 import {
   MintRefused,
   MintUnavailable,
@@ -64,7 +69,7 @@ type OutputRow = {
 // Inputs as recorded in an op: the wire proof plus its Y (NUT-07 id).
 type InputRow = WireProof & { y: string };
 
-export type Lock = { pubkey: string; tags: string[][] };
+export type Lock = CashuLock;
 
 export type SendPlan = {
   mint: string;
