@@ -84,8 +84,6 @@ const VECTOR_FILES = readdirSync(VECTORS_DIR)
   .filter((f) => f.endsWith('.json'))
   .sort();
 
-// Codes tested directly against parseIntent() because bursar's AdapterContext
-// always supplies a protocol from PROTOCOLS, a clock and an x402 nonce.
 const LIBRARY_ONLY_CODES: ReadonlySet<ReasonCode> = new Set([
   'UNSUPPORTED_PROTOCOL',
   'CLOCK_REQUIRED',

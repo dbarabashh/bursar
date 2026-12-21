@@ -7,6 +7,7 @@ Minimal local wallet for AI agents with spending limits, allowlists & passkey ap
 
 - The key never reaches the agent: a separate OS user, and no endpoint that signs arbitrary bytes
 - Minimal: 6 runtime dependencies, cryptography from audited [noble](https://paulmillr.com/noble/)
+- Intent parsing and the pre-sign check live in [`@dbarabashh/bursar-intent`](https://github.com/dbarabashh/bursar-intent), tested against 366 vectors from [`@dbarabashh/bursar-vectors`](https://github.com/dbarabashh/bursar-vectors)
 - x402 (EVM & Solana) and raw ERC-20 transfers; MPP is checked against the policy, but its Tempo signer is not ready yet
 - Cashu ecash (NUT-24 `X-Cashu`): locked tokens for the merchant's key, or tokens bursar delivers itself to an allowlisted https origin; limits in sat, kept apart from USD
 - Per-tx, daily, monthly, per-recipient, per-task, wallet & velocity limits in plain YAML
@@ -325,11 +326,11 @@ There is deliberately no endpoint for signing arbitrary bytes, messages or typed
 
 Parsing and the pre-sign check live in [`@dbarabashh/bursar-intent`](https://github.com/dbarabashh/bursar-intent), a zero-I/O library; its test vectors are in [`@dbarabashh/bursar-vectors`](https://github.com/dbarabashh/bursar-vectors). bursar adds policy, the ledger, network access and the keys.
 
-1. In `@dbarabashh/bursar-intent`, add the protocol name to `Protocol` / `PROTOCOLS`, define its sign plan (`kind: '<name>'`) in the `SignPlan` union and write `parse<Name>(payload, options)`. Build the sign plan first, then derive `recipient`, `amount` and `asset` from the plan, never from descriptive or agent-supplied fields. Fail with a `ReasonCode` for anything malformed, and add vectors for it to `bursar-vectors`.
+1. In `@dbarabashh/bursar-intent`, add the protocol name to `Protocol` / `PROTOCOLS`, define its sign plan (`kind: '<name>'`) in the `SignPlan` union and write `parse<Name>(payload, options)`. Build the sign plan first, then derive `recipient`, `amount` and `asset` from the plan, never from descriptive or agent-supplied fields. Fail with a `ReasonCode` for anything malformed, and add vectors for it to `@dbarabashh/bursar-vectors`.
 2. Still in `@dbarabashh/bursar-intent`, add a case to `assertSigningPlan` that re-checks the plan against the intent.
 3. In bursar, map any new `ReasonCode` to an API reason in `REASONS` (`src/protocols/common.ts`), add `src/protocols/<name>.ts` with a `parse<Name>(payload, ctx)` wrapper, and wire it into `buildIntent` in `src/api/server.ts`. If it needs network access before signing (blockhash, simulation), add that to `prepare`.
 4. In `src/signer/`, add a signer for the plan and a case in `openSigner().sign` that calls the guard before touching the key. The key must never leave `src/signer/`.
-5. Format the signed output for the agent in `signedBody`, add tests to `test/protocols.test.ts` (including a mismatched display or agent-supplied field), and run `npm test`.
+5. Format the signed output for the agent in `signedBody`, add tests to `test/protocols.test.ts` (including a mismatched display or agent-supplied field), and run `npm test` (which also runs `@dbarabashh/bursar-vectors`).
 
 ## Not implemented yet
 
