@@ -6,7 +6,7 @@
 Minimal local wallet for AI agents with spending limits, allowlists & passkey approvals.
 
 - The key never reaches the agent: a separate OS user, and no endpoint that signs arbitrary bytes
-- Minimal: 5 runtime dependencies, cryptography from audited [noble](https://paulmillr.com/noble/)
+- Minimal: 6 runtime dependencies, cryptography from audited [noble](https://paulmillr.com/noble/)
 - x402 (EVM & Solana) and raw ERC-20 transfers; MPP is checked against the policy, but its Tempo signer is not ready yet
 - Cashu ecash (NUT-24 `X-Cashu`): locked tokens for the merchant's key, or tokens bursar delivers itself to an allowlisted https origin; limits in sat, kept apart from USD
 - Per-tx, daily, monthly, per-recipient, per-task, wallet & velocity limits in plain YAML
@@ -323,7 +323,7 @@ There is deliberately no endpoint for signing arbitrary bytes, messages or typed
 
 ## How to add a protocol adapter
 
-Parsing and the pre-sign check live in [`@dbarabashh/bursar-intent`](https://github.com/dbarabashh/bursar-intent), a zero-I/O library; its test vectors are in [`bursar-vectors`](https://github.com/dbarabashh/bursar-vectors). bursar adds policy, the ledger, network access and the keys.
+Parsing and the pre-sign check live in [`@dbarabashh/bursar-intent`](https://github.com/dbarabashh/bursar-intent), a zero-I/O library; its test vectors are in [`@dbarabashh/bursar-vectors`](https://github.com/dbarabashh/bursar-vectors). bursar adds policy, the ledger, network access and the keys.
 
 1. In `@dbarabashh/bursar-intent`, add the protocol name to `Protocol` / `PROTOCOLS`, define its sign plan (`kind: '<name>'`) in the `SignPlan` union and write `parse<Name>(payload, options)`. Build the sign plan first, then derive `recipient`, `amount` and `asset` from the plan, never from descriptive or agent-supplied fields. Fail with a `ReasonCode` for anything malformed, and add vectors for it to `bursar-vectors`.
 2. Still in `@dbarabashh/bursar-intent`, add a case to `assertSigningPlan` that re-checks the plan against the intent.
